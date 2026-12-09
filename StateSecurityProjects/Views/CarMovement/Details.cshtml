@@ -1,0 +1,45 @@
+@model StateSecurityProjects.Models.CarMovement
+@{ ViewData["Title"] = "Car Movement Details"; }
+
+<h2>Car Movement Details</h2>
+<hr />
+<dl class="row">
+    <dt class="col-sm-4">Serial</dt>
+    <dd class="col-sm-8">@Model.Serial</dd>
+
+    <dt class="col-sm-4">Car Number</dt>
+    <dd class="col-sm-8">@Model.NumberCar</dd>
+
+    <dt class="col-sm-4">Car Type</dt>
+    <dd class="col-sm-8">@Model.TypeCar</dd>
+
+    <dt class="col-sm-4">Car Color</dt>
+    <dd class="col-sm-8">@Model.ColorCar</dd>
+
+    <dt class="col-sm-4">Dark Window</dt>
+    <dd class="col-sm-8">@(Model.DarkWindow ? "Yes" : "No")</dd>
+
+    <dt class="col-sm-4">Driver Full Name</dt>
+    <dd class="col-sm-8">@Model.DriverFullName</dd>
+
+    <dt class="col-sm-4">Entry Date</dt>
+    <dd class="col-sm-8">@Model.EntranceDate.ToString("yyyy-MM-dd")</dd>
+
+    <dt class="col-sm-4">Entry Time</dt>
+    <dd class="col-sm-8">@Model.EntranceTime.ToString("HH:mm")</dd>
+
+    <dt class="col-sm-4">Exit Date</dt>
+    <dd class="col-sm-8">@(Model.ExitDate?.ToString("yyyy-MM-dd") ?? "-")</dd>
+
+    <dt class="col-sm-4">Exit Time</dt>
+    <dd class="col-sm-8">@(Model.ExitTime?.ToString("HH:mm") ?? "-")</dd>
+
+    <dt class="col-sm-4">Created By</dt>
+    <dd class="col-sm-8">@Model.UUser on @Model.UDate?.ToString("yyyy-MM-dd")</dd>
+
+    <dt class="col-sm-4">Modified By</dt>
+    <dd class="col-sm-8">@(Model.MUser != null ? $"{Model.MUser} on {Model.MDate?.ToString("yyyy-MM-dd")}" : "-")</dd>
+</dl>
+
+@* <a asp-action="Edit" asp-route-id="@Model.Serial" class="btn btn-warning">Edit</a> *@
+<a asp-action="Index" class="btn btn-secondary">Back to List</a>

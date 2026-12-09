@@ -1,0 +1,45 @@
+@model IEnumerable<StateSecurityProjects.Models.CarMovement>
+@{ ViewData["Title"] = "Car Movements"; }
+
+<h2>Car Movements</h2>
+<a asp-action="Create" class="btn btn-primary mb-3">+ Add New</a>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Car Number</th>
+            <th>Car Type</th>
+            <th>Car Color</th>
+            <th>Dark Window</th>
+            <th>Driver</th>
+            <th>Entry Date</th>
+            <th>Entry Time</th>
+            <th>Exit Date</th>
+            <th>Exit Time</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var car in Model)
+        {
+            <tr>
+                <td>@car.Serial</td>
+                <td>@car.NumberCar</td>
+                <td>@car.TypeCar</td>
+                <td>@car.ColorCar</td>
+                <td>@(car.DarkWindow ? "Yes" : "No")</td>
+                <td>@car.DriverFullName</td>
+                <td>@car.EntranceDate.ToString("yyyy-MM-dd")</td>
+                <td>@car.EntranceTime.ToString("HH:mm")</td>
+                <td>@(car.ExitDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                <td>@(car.ExitTime?.ToString("HH:mm") ?? "-")</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@car.Serial" class="btn btn-sm btn-info">Details</a>
+                    @* <a asp-action="Edit" asp-route-id="@car.Serial" class="btn btn-sm btn-warning">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@car.Serial" class="btn btn-sm btn-danger">Delete</a>
+                </td> *@
+            </tr>
+        }
+    </tbody>
+</table>

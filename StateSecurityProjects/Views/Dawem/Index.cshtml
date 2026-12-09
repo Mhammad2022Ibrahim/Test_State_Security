@@ -1,0 +1,42 @@
+@model IEnumerable<StateSecurityProjects.Models.Dawem>
+@{ ViewData["Title"] = "Dawem"; }
+
+<h2>Dawem</h2>
+<a asp-action="Create" class="btn btn-primary mb-3">+ Add New</a>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Day Date</th>
+            <th>Department</th>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Code</th>
+            <th>Rank</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var d in Model)
+        {
+            <tr>
+                <td>@d.Serial</td>
+                <td>@d.DayDate.ToString("yyyy-MM-dd")</td>
+                <td>@d.Department</td>
+                <td>@d.FirstName</td>
+                <td>@d.LastName</td>
+                <td>@d.Code</td>
+                <td>@d.DawemRank?.RankName</td>
+                <td>
+                    <span class="badge @(d.Status == 1 ? "bg-success" : "bg-danger")">
+                        @(d.Status == 1 ? "Present" : "Absent")
+                    </span>
+                </td>
+                @* <td>
+                    <a asp-action="Details" asp-route-id="@d.Serial" class="btn btn-sm btn-info">Details</a>
+                </td> *@
+            </tr>
+        }
+    </tbody>
+</table>

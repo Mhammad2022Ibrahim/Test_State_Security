@@ -1,0 +1,60 @@
+@model StateSecurityProjects.Models.CarMovement
+@{ ViewData["Title"] = "Edit Car Movement"; }
+
+<h2>Edit Car Movement</h2>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Serial" />
+            <input type="hidden" asp-for="UUser" />
+            <input type="hidden" asp-for="UDate" />
+
+            <div class="mb-3">
+                <label asp-for="NumberCar" class="form-label"></label>
+                <input asp-for="NumberCar" class="form-control" placeholder="e.g. B234789" />
+                <span asp-validation-for="NumberCar" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="TypeCar" class="form-label"></label>
+                <input asp-for="TypeCar" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="ColorCar" class="form-label"></label>
+                <input asp-for="ColorCar" class="form-control" />
+            </div>
+            <div class="mb-3 form-check">
+                <input asp-for="DarkWindow" class="form-check-input" />
+                <label asp-for="DarkWindow" class="form-check-label"></label>
+            </div>
+            <div class="mb-3">
+                <label asp-for="DriverFullName" class="form-label"></label>
+                <input asp-for="DriverFullName" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="EntranceDate" class="form-label"></label>
+                <input asp-for="EntranceDate" class="form-control" type="date" />
+                <span asp-validation-for="EntranceDate" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="EntranceTime" class="form-label"></label>
+                <input asp-for="EntranceTime" class="form-control" type="time" />
+                <span asp-validation-for="EntranceTime" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ExitDate" class="form-label"></label>
+                <input asp-for="ExitDate" class="form-control" type="date" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="ExitTime" class="form-label"></label>
+                <input asp-for="ExitTime" class="form-control" type="time" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }
