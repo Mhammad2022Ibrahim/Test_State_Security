@@ -11,11 +11,13 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 var movementCarsConnection = builder.Configuration.GetConnectionString("MovementCarsConnection")
     ?? throw new InvalidOperationException("Connection string 'MovementCarsConnection' was not found.");
 
+var serverVersion = new MySqlServerVersion(new Version(8, 0, 0));
+
 builder.Services.AddDbContext<MovementCarsContext>(options =>
-    options.UseMySql(movementCarsConnection, ServerVersion.AutoDetect(movementCarsConnection)));
+    options.UseMySql(movementCarsConnection, serverVersion));
 
 builder.Services.AddDbContext<DawemContext>(options =>
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+    options.UseMySql(connectionString, serverVersion));
 
 
 var app = builder.Build();
@@ -28,7 +30,14 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    // Railway handles HTTPS at the proxy level
+}
+else
+{
+    app.UseHttpsRedirection();
+}
 app.UseRouting();
 
 app.UseAuthorization();
