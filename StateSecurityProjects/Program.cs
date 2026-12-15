@@ -4,6 +4,13 @@ using StateSecurityProjects.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(8);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+builder.Services.AddHttpContextAccessor();
 
 // Support both appsettings.json and Railway environment variables
 var connectionString =
@@ -33,6 +40,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseRouting();
+app.UseSession();
 app.UseAuthorization();
 app.MapStaticAssets();
 

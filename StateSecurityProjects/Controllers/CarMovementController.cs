@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StateSecurityProjects.Data;
+using StateSecurityProjects.Filters;
 using StateSecurityProjects.Models;
 
 namespace StateSecurityProjects.Controllers;
 
+[RequireLogin]
 public class CarMovementController : Controller
 {
     private readonly MovementCarsContext _context;

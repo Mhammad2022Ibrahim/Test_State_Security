@@ -2,9 +2,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using StateSecurityProjects.Data;
+using StateSecurityProjects.Filters;
 using StateSecurityProjects.Models;
 
 namespace StateSecurityProjects.Controllers;
+
+[RequireLogin]
 public class DawemController : Controller
 {
     private readonly DawemContext _context;

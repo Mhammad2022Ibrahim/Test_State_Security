@@ -32,6 +32,9 @@ Thumbs.db
 .DS_Store
 desktop.ini
 
+## Private notes
+note.txt
+
 ## Logs
 *.log
 logs/
