@@ -22,11 +22,13 @@ public class DawemController : Controller
         ViewBag.Ranks = new SelectList(await _context.DawemRanks.OrderBy(r => r.RankId).ToListAsync(), "RankId", "RankName");
         ViewBag.Role = HttpContext.Session.GetString("Role") ?? "user";
         ViewBag.Employees = await _context.Dawems
-            .GroupBy(d => d.Code)
-            .Select(g => g.OrderByDescending(d => d.Serial).First())
             .Select(d => new { d.Code, d.FirstName, d.LastName, d.Retba, d.Department })
-            .OrderBy(d => d.Code)
             .ToListAsync();
+        ViewBag.Employees = ((IEnumerable<dynamic>)ViewBag.Employees)
+            .GroupBy(d => (int)d.Code)
+            .Select(g => g.Last())
+            .OrderBy(d => (int)d.Code)
+            .ToList();
         ViewBag.Departments = await _context.Dawems.Select(d => d.Department).Distinct().OrderBy(x => x).ToListAsync();
         return View();
     }
@@ -39,11 +41,13 @@ public class DawemController : Controller
             ViewBag.Ranks = new SelectList(await _context.DawemRanks.OrderBy(r => r.RankId).ToListAsync(), "RankId", "RankName", dawem.Retba);
             ViewBag.Role = HttpContext.Session.GetString("Role") ?? "user";
             ViewBag.Employees = await _context.Dawems
-                .GroupBy(d => d.Code)
-                .Select(g => g.OrderByDescending(d => d.Serial).First())
                 .Select(d => new { d.Code, d.FirstName, d.LastName, d.Retba, d.Department })
-                .OrderBy(d => d.Code)
                 .ToListAsync();
+            ViewBag.Employees = ((IEnumerable<dynamic>)ViewBag.Employees)
+                .GroupBy(d => (int)d.Code)
+                .Select(g => g.Last())
+                .OrderBy(d => (int)d.Code)
+                .ToList();
             ViewBag.Departments = await _context.Dawems.Select(d => d.Department).Distinct().OrderBy(x => x).ToListAsync();
             return View(dawem);
         }

@@ -20,9 +20,10 @@ public class CarMovementController : Controller
     {
         ViewBag.Role = HttpContext.Session.GetString("Role") ?? "user";
         ViewBag.Cars = _context.CarMovements
-            .GroupBy(c => c.NumberCar)
-            .Select(g => g.OrderByDescending(c => c.Serial).First())
             .Select(c => new { c.NumberCar, c.TypeCar, c.ColorCar, c.DarkWindow, c.DriverFullName })
+            .ToList()
+            .GroupBy(c => c.NumberCar)
+            .Select(g => g.Last())
             .OrderBy(c => c.NumberCar).ToList();
         ViewBag.TypeCars  = _context.CarMovements.Where(c => c.TypeCar != null).Select(c => c.TypeCar).Distinct().OrderBy(x => x).ToList();
         ViewBag.ColorCars = _context.CarMovements.Where(c => c.ColorCar != null).Select(c => c.ColorCar).Distinct().OrderBy(x => x).ToList();
@@ -37,9 +38,10 @@ public class CarMovementController : Controller
         {
             ViewBag.Role = HttpContext.Session.GetString("Role") ?? "user";
             ViewBag.Cars = _context.CarMovements
-                .GroupBy(c => c.NumberCar)
-                .Select(g => g.OrderByDescending(c => c.Serial).First())
                 .Select(c => new { c.NumberCar, c.TypeCar, c.ColorCar, c.DarkWindow, c.DriverFullName })
+                .ToList()
+                .GroupBy(c => c.NumberCar)
+                .Select(g => g.Last())
                 .OrderBy(c => c.NumberCar).ToList();
             ViewBag.TypeCars  = _context.CarMovements.Where(c => c.TypeCar != null).Select(c => c.TypeCar).Distinct().OrderBy(x => x).ToList();
             ViewBag.ColorCars = _context.CarMovements.Where(c => c.ColorCar != null).Select(c => c.ColorCar).Distinct().OrderBy(x => x).ToList();
