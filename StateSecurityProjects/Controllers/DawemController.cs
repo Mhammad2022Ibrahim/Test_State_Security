@@ -75,6 +75,8 @@ public class DawemController : Controller
 
     public async Task<IActionResult> Edit(int id)
     {
+        var role = HttpContext.Session.GetString("Role");
+        if (role != "admin" && role != "secretary") return Forbid();
         var dawem = await _context.Dawems.FindAsync(id);
         if (dawem == null) return NotFound();
         ViewBag.Ranks = new SelectList(await _context.DawemRanks.OrderBy(r => r.RankId).ToListAsync(), "RankId", "RankName", dawem.Retba);
@@ -85,6 +87,8 @@ public class DawemController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Dawem dawem)
     {
+        var role = HttpContext.Session.GetString("Role");
+        if (role != "admin" && role != "secretary") return Forbid();
         if (id != dawem.Serial) return NotFound();
         if (!ModelState.IsValid)
         {
@@ -101,6 +105,7 @@ public class DawemController : Controller
 
     public async Task<IActionResult> Delete(int id)
     {
+        if (HttpContext.Session.GetString("Role") != "admin") return Forbid();
         var dawem = await _context.Dawems.Include(d => d.DawemRank).FirstOrDefaultAsync(d => d.Serial == id);
         if (dawem == null) return NotFound();
         return View(dawem);
@@ -109,6 +114,7 @@ public class DawemController : Controller
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
+        if (HttpContext.Session.GetString("Role") != "admin") return Forbid();
         var dawem = await _context.Dawems.FindAsync(id);
         if (dawem != null) _context.Dawems.Remove(dawem);
         await _context.SaveChangesAsync();

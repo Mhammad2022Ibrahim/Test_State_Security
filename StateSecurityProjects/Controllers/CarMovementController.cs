@@ -67,6 +67,8 @@ public class CarMovementController : Controller
 
     public async Task<IActionResult> Edit(int id)
     {
+        var role = HttpContext.Session.GetString("Role");
+        if (role != "admin" && role != "secretary") return Forbid();
         var car = await _context.CarMovements.FindAsync(id);
         if (car == null) return NotFound();
         return View(car);
@@ -75,6 +77,8 @@ public class CarMovementController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, CarMovement car)
     {
+        var role = HttpContext.Session.GetString("Role");
+        if (role != "admin" && role != "secretary") return Forbid();
         if (id != car.Serial) return NotFound();
         if (!ModelState.IsValid) return View(car);
         car.MUser = HttpContext.Session.GetString("Username") ?? "system";
@@ -86,6 +90,7 @@ public class CarMovementController : Controller
 
     public async Task<IActionResult> Delete(int id)
     {
+        if (HttpContext.Session.GetString("Role") != "admin") return Forbid();
         var car = await _context.CarMovements.FindAsync(id);
         if (car == null) return NotFound();
         return View(car);
@@ -94,6 +99,7 @@ public class CarMovementController : Controller
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
+        if (HttpContext.Session.GetString("Role") != "admin") return Forbid();
         var car = await _context.CarMovements.FindAsync(id);
         if (car != null) _context.CarMovements.Remove(car);
         await _context.SaveChangesAsync();
