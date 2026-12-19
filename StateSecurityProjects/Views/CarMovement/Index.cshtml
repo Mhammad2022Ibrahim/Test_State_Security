@@ -2,6 +2,8 @@
 @{ 
     ViewData["Title"] = "Car Movements";
     var role = Context.Session.GetString("Role");
+    var currentPage = (int)ViewBag.CurrentPage;
+    var totalPages = (int)ViewBag.TotalPages;
 }
 
 <h2>Car Movements</h2>
@@ -73,3 +75,53 @@
         }
     </tbody>
 </table>
+
+@if (totalPages > 1)
+{
+    <nav aria-label="Car movement pages">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                @if (currentPage == 1)
+                {
+                    <span class="page-link">Previous</span>
+                }
+                else
+                {
+                    <a class="page-link" asp-action="Index" asp-route-page="@(currentPage - 1)"
+                       asp-route-numberCar="@ViewBag.SearchNumberCar"
+                       asp-route-entranceDate="@ViewBag.SearchEntranceDate"
+                       asp-route-exitDate="@ViewBag.SearchExitDate">Previous</a>
+                }
+            </li>
+            @for (var pageNumber = 1; pageNumber <= totalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == currentPage ? "active" : "")">
+                    @if (pageNumber == currentPage)
+                    {
+                        <span class="page-link">@pageNumber</span>
+                    }
+                    else
+                    {
+                        <a class="page-link" asp-action="Index" asp-route-page="@pageNumber"
+                           asp-route-numberCar="@ViewBag.SearchNumberCar"
+                           asp-route-entranceDate="@ViewBag.SearchEntranceDate"
+                           asp-route-exitDate="@ViewBag.SearchExitDate">@pageNumber</a>
+                    }
+                </li>
+            }
+            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                @if (currentPage == totalPages)
+                {
+                    <span class="page-link">Next</span>
+                }
+                else
+                {
+                    <a class="page-link" asp-action="Index" asp-route-page="@(currentPage + 1)"
+                       asp-route-numberCar="@ViewBag.SearchNumberCar"
+                       asp-route-entranceDate="@ViewBag.SearchEntranceDate"
+                       asp-route-exitDate="@ViewBag.SearchExitDate">Next</a>
+                }
+            </li>
+        </ul>
+    </nav>
+}

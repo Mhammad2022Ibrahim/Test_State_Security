@@ -2,6 +2,8 @@
 @{ 
     ViewData["Title"] = "Dawem";
     var role = Context.Session.GetString("Role");
+    var currentPage = (int)ViewBag.CurrentPage;
+    var totalPages = (int)ViewBag.TotalPages;
 }
 
 <h2>Dawem</h2>
@@ -72,3 +74,50 @@
         }
     </tbody>
 </table>
+
+@if (totalPages > 1)
+{
+    <nav aria-label="Dawem pages">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                @if (currentPage == 1)
+                {
+                    <span class="page-link">Previous</span>
+                }
+                else
+                {
+                    <a class="page-link" asp-action="Index" asp-route-page="@(currentPage - 1)"
+                       asp-route-code="@ViewBag.SearchCode"
+                       asp-route-dayDate="@ViewBag.SearchDayDate">Previous</a>
+                }
+            </li>
+            @for (var pageNumber = 1; pageNumber <= totalPages; pageNumber++)
+            {
+                <li class="page-item @(pageNumber == currentPage ? "active" : "")">
+                    @if (pageNumber == currentPage)
+                    {
+                        <span class="page-link">@pageNumber</span>
+                    }
+                    else
+                    {
+                        <a class="page-link" asp-action="Index" asp-route-page="@pageNumber"
+                           asp-route-code="@ViewBag.SearchCode"
+                           asp-route-dayDate="@ViewBag.SearchDayDate">@pageNumber</a>
+                    }
+                </li>
+            }
+            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                @if (currentPage == totalPages)
+                {
+                    <span class="page-link">Next</span>
+                }
+                else
+                {
+                    <a class="page-link" asp-action="Index" asp-route-page="@(currentPage + 1)"
+                       asp-route-code="@ViewBag.SearchCode"
+                       asp-route-dayDate="@ViewBag.SearchDayDate">Next</a>
+                }
+            </li>
+        </ul>
+    </nav>
+}

@@ -14,14 +14,26 @@ public class DawemController : Controller
 
     public DawemController(DawemContext context) => _context = context;
 
-    public async Task<IActionResult> Index(int? code, DateOnly? dayDate)
+    public async Task<IActionResult> Index(int? code, DateOnly? dayDate, int page = 1)
     {
+        const int pageSize = 10;
         var query = _context.Dawems.Include(d => d.DawemRank).AsQueryable();
         if (code.HasValue) query = query.Where(d => d.Code == code.Value);
         if (dayDate.HasValue) query = query.Where(d => d.DayDate == dayDate.Value);
+        var totalRecords = await query.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalRecords / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
         ViewBag.SearchCode = code;
         ViewBag.SearchDayDate = dayDate?.ToString("yyyy-MM-dd");
-        return View(await query.ToListAsync());
+        ViewBag.CurrentPage = page;
+        ViewBag.TotalPages = totalPages;
+        var dawems = await query
+            .OrderByDescending(d => d.DayDate)
+            .ThenByDescending(d => d.Serial)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+        return View(dawems);
     }
 
     [HttpGet]

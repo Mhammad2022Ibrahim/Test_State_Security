@@ -14,16 +14,29 @@ public class CarMovementController : Controller
     public CarMovementController(MovementCarsContext context) => _context = context;
 
 
-    public async Task<IActionResult> Index(string? numberCar, DateOnly? entranceDate, DateOnly? exitDate)
+    public async Task<IActionResult> Index(string? numberCar, DateOnly? entranceDate, DateOnly? exitDate, int page = 1)
     {
+        const int pageSize = 10;
         var query = _context.CarMovements.AsQueryable();
         if (!string.IsNullOrEmpty(numberCar)) query = query.Where(c => c.NumberCar == numberCar);
         if (entranceDate.HasValue) query = query.Where(c => c.EntranceDate == entranceDate.Value);
         if (exitDate.HasValue) query = query.Where(c => c.ExitDate == exitDate.Value);
+        var totalRecords = await query.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalRecords / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
         ViewBag.SearchNumberCar = numberCar;
         ViewBag.SearchEntranceDate = entranceDate?.ToString("yyyy-MM-dd");
         ViewBag.SearchExitDate = exitDate?.ToString("yyyy-MM-dd");
-        return View(await query.ToListAsync());
+        ViewBag.CurrentPage = page;
+        ViewBag.TotalPages = totalPages;
+        var carMovements = await query
+            .OrderByDescending(c => c.EntranceDate)
+            .ThenByDescending(c => c.EntranceTime)
+            .ThenByDescending(c => c.Serial)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+        return View(carMovements);
     }
 
     public IActionResult Create()
