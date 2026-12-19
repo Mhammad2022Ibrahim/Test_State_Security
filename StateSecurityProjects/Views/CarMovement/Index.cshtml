@@ -5,7 +5,28 @@
 }
 
 <h2>Car Movements</h2>
-<a asp-action="Create" class="btn btn-primary mb-3">+ Add New</a>
+<div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+    <a asp-action="Create" class="btn btn-primary">+ Add New</a>
+    <form method="get" asp-action="Index" class="d-flex flex-wrap gap-2 align-items-end">
+        <div>
+            <label class="form-label mb-0">Car Number</label>
+            <input type="text" name="numberCar" value="@ViewBag.SearchNumberCar" class="form-control" style="width:140px" />
+        </div>
+        <div>
+            <label class="form-label mb-0">Entry Date</label>
+            <input type="date" name="entranceDate" value="@ViewBag.SearchEntranceDate" class="form-control" style="width:160px" />
+        </div>
+        <div>
+            <label class="form-label mb-0">Exit Date</label>
+            <input type="date" name="exitDate" value="@ViewBag.SearchExitDate" class="form-control" style="width:160px" />
+        </div>
+        <button type="submit" class="btn btn-secondary">Search</button>
+        @if (ViewBag.SearchNumberCar != null || ViewBag.SearchEntranceDate != null || ViewBag.SearchExitDate != null)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        }
+    </form>
+</div>
 
 <table class="table table-bordered table-hover">
     <thead class="table-dark">

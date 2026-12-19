@@ -5,10 +5,27 @@
 }
 
 <h2>Dawem</h2>
-@if (role == "admin" || role == "secretary" || role == "user")
-{
-    <a asp-action="Create" class="btn btn-primary mb-3">+ Add New</a>
-}
+<div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+    @if (role == "admin" || role == "secretary" || role == "user")
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Add New</a>
+    }
+    <form method="get" asp-action="Index" class="d-flex flex-wrap gap-2 align-items-end">
+        <div>
+            <label class="form-label mb-0">Code</label>
+            <input type="number" name="code" value="@ViewBag.SearchCode" class="form-control" style="width:120px" />
+        </div>
+        <div>
+            <label class="form-label mb-0">Day Date</label>
+            <input type="date" name="dayDate" value="@ViewBag.SearchDayDate" class="form-control" style="width:160px" />
+        </div>
+        <button type="submit" class="btn btn-secondary">Search</button>
+        @if (ViewBag.SearchCode != null || ViewBag.SearchDayDate != null)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        }
+    </form>
+</div>
 
 <table class="table table-bordered table-hover">
     <thead class="table-dark">

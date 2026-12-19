@@ -13,8 +13,18 @@ public class CarMovementController : Controller
 
     public CarMovementController(MovementCarsContext context) => _context = context;
 
-    public async Task<IActionResult> Index() =>
-        View(await _context.CarMovements.ToListAsync());
+
+    public async Task<IActionResult> Index(string? numberCar, DateOnly? entranceDate, DateOnly? exitDate)
+    {
+        var query = _context.CarMovements.AsQueryable();
+        if (!string.IsNullOrEmpty(numberCar)) query = query.Where(c => c.NumberCar == numberCar);
+        if (entranceDate.HasValue) query = query.Where(c => c.EntranceDate == entranceDate.Value);
+        if (exitDate.HasValue) query = query.Where(c => c.ExitDate == exitDate.Value);
+        ViewBag.SearchNumberCar = numberCar;
+        ViewBag.SearchEntranceDate = entranceDate?.ToString("yyyy-MM-dd");
+        ViewBag.SearchExitDate = exitDate?.ToString("yyyy-MM-dd");
+        return View(await query.ToListAsync());
+    }
 
     public IActionResult Create()
     {

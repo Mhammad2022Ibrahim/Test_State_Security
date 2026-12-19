@@ -14,10 +14,18 @@ public class DawemController : Controller
 
     public DawemController(DawemContext context) => _context = context;
 
-    public async Task<IActionResult> Index() =>
-        View(await _context.Dawems.Include(d => d.DawemRank).ToListAsync());
+    public async Task<IActionResult> Index(int? code, DateOnly? dayDate)
+    {
+        var query = _context.Dawems.Include(d => d.DawemRank).AsQueryable();
+        if (code.HasValue) query = query.Where(d => d.Code == code.Value);
+        if (dayDate.HasValue) query = query.Where(d => d.DayDate == dayDate.Value);
+        ViewBag.SearchCode = code;
+        ViewBag.SearchDayDate = dayDate?.ToString("yyyy-MM-dd");
+        return View(await query.ToListAsync());
+    }
 
-    public async Task<IActionResult> Create()
+    [HttpGet]
+    public async Task<IActionResult> Create()// called when user navigates to /Dawem/Create
     {
         ViewBag.Ranks = new SelectList(await _context.DawemRanks.OrderBy(r => r.RankId).ToListAsync(), "RankId", "RankName");
         ViewBag.Role = HttpContext.Session.GetString("Role") ?? "user";
@@ -34,7 +42,7 @@ public class DawemController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Dawem dawem)
+    public async Task<IActionResult> Create(Dawem dawem)// called when user submits the form
     {
         if (!ModelState.IsValid)
         {
