@@ -1,8 +1,14 @@
 @model IEnumerable<StateSecurityProjects.Models.Dawem>
-@{ ViewData["Title"] = "Dawem"; }
+@{ 
+    ViewData["Title"] = "Dawem";
+    var role = Context.Session.GetString("Role");
+}
 
 <h2>Dawem</h2>
-<a asp-action="Create" class="btn btn-primary mb-3">+ Add New</a>
+@if (role == "admin" || role == "secretary" || role == "user")
+{
+    <a asp-action="Create" class="btn btn-primary mb-3">+ Add New</a>
+}
 
 <table class="table table-bordered table-hover">
     <thead class="table-dark">
@@ -15,6 +21,7 @@
             <th>Code</th>
             <th>Rank</th>
             <th>Status</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -33,9 +40,17 @@
                         @(d.Status == 1 ? "Present" : "Absent")
                     </span>
                 </td>
-                @* <td>
+                <td>
                     <a asp-action="Details" asp-route-id="@d.Serial" class="btn btn-sm btn-info">Details</a>
-                </td> *@
+                    @if (role == "admin" || role == "secretary")
+                    {
+                        <a asp-action="Edit" asp-route-id="@d.Serial" class="btn btn-sm btn-warning">Edit</a>
+                    }
+                    @if (role == "admin")
+                    {
+                        <a asp-action="Delete" asp-route-id="@d.Serial" class="btn btn-sm btn-danger">Delete</a>
+                    }
+                </td>
             </tr>
         }
     </tbody>

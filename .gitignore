@@ -38,3 +38,5 @@ note.txt
 ## Logs
 *.log
 logs/
+
+test.sql

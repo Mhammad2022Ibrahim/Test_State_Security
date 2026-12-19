@@ -34,6 +34,7 @@ public class AccountController : Controller
         await _context.SaveChangesAsync();
 
         HttpContext.Session.SetString("Username", user.Username);
+        HttpContext.Session.SetString("Role", "user");
         return RedirectToAction("Index", "Home");
     }
 
@@ -53,6 +54,7 @@ public class AccountController : Controller
         }
 
         HttpContext.Session.SetString("Username", user.Username);
+        HttpContext.Session.SetString("Role", user.Role);
         return RedirectToAction("Index", "Home");
     }
 

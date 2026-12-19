@@ -15,6 +15,9 @@ public class User
     [Required, Column("PasswordHash"), StringLength(255)]
     public string PasswordHash { get; set; } = string.Empty;
 
+    [Required, Column("Role"), StringLength(20)]
+    public string Role { get; set; } = "user";
+
     [Column("CreatedAt")]
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 }

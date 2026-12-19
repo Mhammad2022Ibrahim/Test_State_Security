@@ -1,5 +1,8 @@
 @model StateSecurityProjects.Models.Dawem
-@{ ViewData["Title"] = "Add Dawem"; }
+@{
+    ViewData["Title"] = "Add Dawem";
+    var role = ViewBag.Role as string ?? "user";
+}
 
 <h2>Add Dawem</h2>
 <hr />
@@ -10,36 +13,100 @@
 
             <div class="mb-3">
                 <label asp-for="DayDate" class="form-label"></label>
-                <input asp-for="DayDate" class="form-control" type="date" />
+                <input asp-for="DayDate" id="DayDate" class="form-control" type="date" />
                 <span asp-validation-for="DayDate" class="text-danger"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="Department" class="form-label"></label>
-                <input asp-for="Department" class="form-control" />
-                <span asp-validation-for="Department" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="FirstName" class="form-label"></label>
-                <input asp-for="FirstName" class="form-control" />
-                <span asp-validation-for="FirstName" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="LastName" class="form-label"></label>
-                <input asp-for="LastName" class="form-control" />
-                <span asp-validation-for="LastName" class="text-danger"></span>
-            </div>
+
+            @* Code field: combo for admin/secretary, strict dropdown for user *@
             <div class="mb-3">
                 <label asp-for="Code" class="form-label"></label>
-                <input asp-for="Code" class="form-control" type="number" />
+                @if (role == "admin" || role == "secretary")
+                {
+                    <input asp-for="Code" id="Code" class="form-control" list="code-list" autocomplete="off" />
+                    <datalist id="code-list">
+                        @foreach (var emp in ViewBag.Employees)
+                        {
+                            <option value="@emp.Code">@emp.FirstName @emp.LastName</option>
+                        }
+                    </datalist>
+                }
+                else
+                {
+                    <select id="CodeSelect" class="form-select">
+                        <option value="">-- Select Code --</option>
+                        @foreach (var emp in ViewBag.Employees)
+                        {
+                            <option value="@emp.Code"
+                                    data-firstname="@emp.FirstName"
+                                    data-lastname="@emp.LastName"
+                                    data-retba="@emp.Retba"
+                                    data-department="@emp.Department">
+                                @emp.Code — @emp.FirstName @emp.LastName
+                            </option>
+                        }
+                    </select>
+                    <input asp-for="Code" id="Code" type="hidden" />
+                }
                 <span asp-validation-for="Code" class="text-danger"></span>
             </div>
+
+            <div class="mb-3">
+                <label asp-for="Department" class="form-label"></label>
+                @if (role == "admin" || role == "secretary")
+                {
+                    <input asp-for="Department" id="Department" class="form-control" list="dept-list" autocomplete="off" />
+                    <datalist id="dept-list">
+                        @foreach (var d in ViewBag.Departments) { <option value="@d" /> }
+                    </datalist>
+                }
+                else
+                {
+                    <input asp-for="Department" id="Department" class="form-control" readonly />
+                }
+                <span asp-validation-for="Department" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FirstName" class="form-label"></label>
+                @if (role == "user")
+                {
+                    <input asp-for="FirstName" id="FirstName" class="form-control" readonly />
+                }
+                else
+                {
+                    <input asp-for="FirstName" id="FirstName" class="form-control" />
+                }
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="LastName" class="form-label"></label>
+                @if (role == "user")
+                {
+                    <input asp-for="LastName" id="LastName" class="form-control" readonly />
+                }
+                else
+                {
+                    <input asp-for="LastName" id="LastName" class="form-control" />
+                }
+                <span asp-validation-for="LastName" class="text-danger"></span>
+            </div>
+
             <div class="mb-3">
                 <label asp-for="Retba" class="form-label"></label>
-                <select asp-for="Retba" asp-items="ViewBag.Ranks" class="form-select">
-                    <option value="">-- Select Rank --</option>
-                </select>
+                @if (role == "admin" || role == "secretary")
+                {
+                    <select asp-for="Retba" id="Retba" asp-items="ViewBag.Ranks" class="form-select">
+                        <option value="">-- Select Rank --</option>
+                    </select>
+                }
+                else
+                {
+                    <input asp-for="Retba" id="Retba" class="form-control" readonly />
+                }
                 <span asp-validation-for="Retba" class="text-danger"></span>
             </div>
+
             <div class="mb-3">
                 <label asp-for="Status" class="form-label"></label>
                 <select asp-for="Status" class="form-select">
@@ -54,4 +121,42 @@
     </div>
 </div>
 
-@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        // Auto-fill today's date
+        document.getElementById('DayDate').value = new Date().toISOString().split('T')[0];
+
+        // Build employee lookup map from employees data
+        const employees = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            ((IEnumerable<dynamic>)ViewBag.Employees).Select(e => new {
+                code       = (int)e.Code,
+                firstName  = (string)e.FirstName,
+                lastName   = (string)e.LastName,
+                retba      = (byte)e.Retba,
+                department = (string)e.Department
+            })
+        ));
+
+        function fillFields(code) {
+            const emp = employees.find(e => e.code == code);
+            if (!emp) return;
+            document.getElementById('FirstName').value  = emp.firstName;
+            document.getElementById('LastName').value   = emp.lastName;
+            document.getElementById('Department').value = emp.department;
+            const retbaEl = document.getElementById('Retba');
+            if (retbaEl) retbaEl.value = emp.retba;
+        }
+
+        // Admin/Secretary: trigger on Code input change
+        document.getElementById('Code')?.addEventListener('change', function () {
+            fillFields(this.value);
+        });
+
+        // Regular user: trigger on dropdown change, also set hidden Code input
+        document.getElementById('CodeSelect')?.addEventListener('change', function () {
+            document.getElementById('Code').value = this.value;
+            fillFields(this.value);
+        });
+    </script>
+}

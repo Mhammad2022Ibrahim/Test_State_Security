@@ -1,5 +1,8 @@
 @model IEnumerable<StateSecurityProjects.Models.CarMovement>
-@{ ViewData["Title"] = "Car Movements"; }
+@{ 
+    ViewData["Title"] = "Car Movements";
+    var role = Context.Session.GetString("Role");
+}
 
 <h2>Car Movements</h2>
 <a asp-action="Create" class="btn btn-primary mb-3">+ Add New</a>
@@ -36,9 +39,15 @@
                 <td>@(car.ExitTime?.ToString("HH:mm") ?? "-")</td>
                 <td>
                     <a asp-action="Details" asp-route-id="@car.Serial" class="btn btn-sm btn-info">Details</a>
-                    @* <a asp-action="Edit" asp-route-id="@car.Serial" class="btn btn-sm btn-warning">Edit</a>
-                    <a asp-action="Delete" asp-route-id="@car.Serial" class="btn btn-sm btn-danger">Delete</a>
-                </td> *@
+                    @if (role == "admin" || role == "secretary")
+                    {
+                        <a asp-action="Edit" asp-route-id="@car.Serial" class="btn btn-sm btn-warning">Edit</a>
+                    }
+                    @if (role == "admin")
+                    {
+                        <a asp-action="Delete" asp-route-id="@car.Serial" class="btn btn-sm btn-danger">Delete</a>
+                    }
+                </td>
             </tr>
         }
     </tbody>

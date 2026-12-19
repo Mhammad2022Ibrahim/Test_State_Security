@@ -20,6 +20,14 @@ public class DawemController : Controller
     public async Task<IActionResult> Create()
     {
         ViewBag.Ranks = new SelectList(await _context.DawemRanks.OrderBy(r => r.RankId).ToListAsync(), "RankId", "RankName");
+        ViewBag.Role = HttpContext.Session.GetString("Role") ?? "user";
+        ViewBag.Employees = await _context.Dawems
+            .GroupBy(d => d.Code)
+            .Select(g => g.OrderByDescending(d => d.Serial).First())
+            .Select(d => new { d.Code, d.FirstName, d.LastName, d.Retba, d.Department })
+            .OrderBy(d => d.Code)
+            .ToListAsync();
+        ViewBag.Departments = await _context.Dawems.Select(d => d.Department).Distinct().OrderBy(x => x).ToListAsync();
         return View();
     }
 
@@ -29,9 +37,17 @@ public class DawemController : Controller
         if (!ModelState.IsValid)
         {
             ViewBag.Ranks = new SelectList(await _context.DawemRanks.OrderBy(r => r.RankId).ToListAsync(), "RankId", "RankName", dawem.Retba);
+            ViewBag.Role = HttpContext.Session.GetString("Role") ?? "user";
+            ViewBag.Employees = await _context.Dawems
+                .GroupBy(d => d.Code)
+                .Select(g => g.OrderByDescending(d => d.Serial).First())
+                .Select(d => new { d.Code, d.FirstName, d.LastName, d.Retba, d.Department })
+                .OrderBy(d => d.Code)
+                .ToListAsync();
+            ViewBag.Departments = await _context.Dawems.Select(d => d.Department).Distinct().OrderBy(x => x).ToListAsync();
             return View(dawem);
         }
-        dawem.UUser = "system";
+        dawem.UUser = HttpContext.Session.GetString("Username") ?? "system";
         dawem.UDate = DateOnly.FromDateTime(DateTime.Now);
         _context.Dawems.Add(dawem);
         await _context.SaveChangesAsync();
@@ -43,5 +59,47 @@ public class DawemController : Controller
         var dawem = await _context.Dawems.Include(d => d.DawemRank).FirstOrDefaultAsync(d => d.Serial == id);
         if (dawem == null) return NotFound();
         return View(dawem);
+    }
+
+    public async Task<IActionResult> Edit(int id)
+    {
+        var dawem = await _context.Dawems.FindAsync(id);
+        if (dawem == null) return NotFound();
+        ViewBag.Ranks = new SelectList(await _context.DawemRanks.OrderBy(r => r.RankId).ToListAsync(), "RankId", "RankName", dawem.Retba);
+        ViewBag.Departments = await _context.Dawems.Select(d => d.Department).Distinct().OrderBy(x => x).ToListAsync();
+        return View(dawem);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, Dawem dawem)
+    {
+        if (id != dawem.Serial) return NotFound();
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Ranks = new SelectList(await _context.DawemRanks.OrderBy(r => r.RankId).ToListAsync(), "RankId", "RankName", dawem.Retba);
+            ViewBag.Departments = await _context.Dawems.Select(d => d.Department).Distinct().OrderBy(x => x).ToListAsync();
+            return View(dawem);
+        }
+        dawem.MUser = HttpContext.Session.GetString("Username") ?? "system";
+        dawem.MDate = DateOnly.FromDateTime(DateTime.Now);
+        _context.Dawems.Update(dawem);
+        await _context.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Delete(int id)
+    {
+        var dawem = await _context.Dawems.Include(d => d.DawemRank).FirstOrDefaultAsync(d => d.Serial == id);
+        if (dawem == null) return NotFound();
+        return View(dawem);
+    }
+
+    [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var dawem = await _context.Dawems.FindAsync(id);
+        if (dawem != null) _context.Dawems.Remove(dawem);
+        await _context.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
     }
 }

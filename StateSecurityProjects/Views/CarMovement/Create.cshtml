@@ -1,5 +1,8 @@
 @model StateSecurityProjects.Models.CarMovement
-@{ ViewData["Title"] = "Add Car Movement"; }
+@{
+    ViewData["Title"] = "Add Car Movement";
+    var role = ViewBag.Role as string ?? "user";
+}
 
 <h2>Add Car Movement</h2>
 <hr />
@@ -8,35 +11,94 @@
         <form asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
+            @* Car Number: combo for admin/secretary, strict dropdown for user *@
             <div class="mb-3">
                 <label asp-for="NumberCar" class="form-label"></label>
-                <input asp-for="NumberCar" class="form-control" placeholder="e.g. B234789" />
+                @if (role == "admin" || role == "secretary")
+                {
+                    <input asp-for="NumberCar" id="NumberCar" class="form-control" list="numbercar-list" autocomplete="off" placeholder="e.g. B234789" />
+                    <datalist id="numbercar-list">
+                        @foreach (var c in ViewBag.Cars) { <option value="@c.NumberCar" /> }
+                    </datalist>
+                }
+                else
+                {
+                    <select id="CarSelect" class="form-select">
+                        <option value="">-- Select Car Number --</option>
+                        @foreach (var c in ViewBag.Cars)
+                        {
+                            <option value="@c.NumberCar"
+                                    data-typecar="@c.TypeCar"
+                                    data-colorcar="@c.ColorCar"
+                                    data-darkwindow="@c.DarkWindow.ToString().ToLower()"
+                                    data-driver="@c.DriverFullName">
+                                @c.NumberCar
+                            </option>
+                        }
+                    </select>
+                    <input asp-for="NumberCar" id="NumberCar" type="hidden" />
+                }
                 <span asp-validation-for="NumberCar" class="text-danger"></span>
             </div>
+
             <div class="mb-3">
                 <label asp-for="TypeCar" class="form-label"></label>
-                <input asp-for="TypeCar" class="form-control" />
+                @if (role == "admin" || role == "secretary")
+                {
+                    <input asp-for="TypeCar" id="TypeCar" class="form-control" list="typecar-list" autocomplete="off" />
+                    <datalist id="typecar-list">
+                        @foreach (var v in ViewBag.TypeCars) { <option value="@v" /> }
+                    </datalist>
+                }
+                else
+                {
+                    <input asp-for="TypeCar" id="TypeCar" class="form-control" readonly />
+                }
             </div>
+
             <div class="mb-3">
                 <label asp-for="ColorCar" class="form-label"></label>
-                <input asp-for="ColorCar" class="form-control" />
+                @if (role == "admin" || role == "secretary")
+                {
+                    <input asp-for="ColorCar" id="ColorCar" class="form-control" list="colorcar-list" autocomplete="off" />
+                    <datalist id="colorcar-list">
+                        @foreach (var v in ViewBag.ColorCars) { <option value="@v" /> }
+                    </datalist>
+                }
+                else
+                {
+                    <input asp-for="ColorCar" id="ColorCar" class="form-control" readonly />
+                }
             </div>
-            <div class="mb-3 form-check">
-                <input asp-for="DarkWindow" class="form-check-input" />
-                <label asp-for="DarkWindow" class="form-check-label"></label>
-            </div>
+
             <div class="mb-3">
                 <label asp-for="DriverFullName" class="form-label"></label>
-                <input asp-for="DriverFullName" class="form-control" />
+                @if (role == "admin" || role == "secretary")
+                {
+                    <input asp-for="DriverFullName" id="DriverFullName" class="form-control" list="driver-list" autocomplete="off" />
+                    <datalist id="driver-list">
+                        @foreach (var v in ViewBag.Drivers) { <option value="@v" /> }
+                    </datalist>
+                }
+                else
+                {
+                    <input asp-for="DriverFullName" id="DriverFullName" class="form-control" readonly />
+                }
             </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="DarkWindow" id="DarkWindow" class="form-check-input" />
+                <label asp-for="DarkWindow" class="form-check-label"></label>
+            </div>
+
             <div class="mb-3">
                 <label asp-for="EntranceDate" class="form-label"></label>
-                <input asp-for="EntranceDate" class="form-control" type="date" />
+                <input asp-for="EntranceDate" id="EntranceDate" class="form-control" type="date" />
                 <span asp-validation-for="EntranceDate" class="text-danger"></span>
             </div>
             <div class="mb-3">
                 <label asp-for="EntranceTime" class="form-label"></label>
-                <input asp-for="EntranceTime" class="form-control" type="time" />
+                <input asp-for="EntranceTime" id="EntranceTime" class="form-control" type="time" />
                 <span asp-validation-for="EntranceTime" class="text-danger"></span>
             </div>
             <div class="mb-3">
@@ -54,4 +116,43 @@
     </div>
 </div>
 
-@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        // Auto-fill entrance date and time
+        const now = new Date();
+        document.getElementById('EntranceDate').value = now.toISOString().split('T')[0];
+        document.getElementById('EntranceTime').value = now.toTimeString().slice(0, 5);
+
+        // Build car lookup map
+        const cars = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            ((IEnumerable<dynamic>)ViewBag.Cars).Select(c => new {
+                numberCar    = (string)c.NumberCar,
+                typeCar      = (string)(c.TypeCar ?? ""),
+                colorCar     = (string)(c.ColorCar ?? ""),
+                darkWindow   = (bool)c.DarkWindow,
+                driverFullName = (string)(c.DriverFullName ?? "")
+            })
+        ));
+
+        function fillCarFields(numberCar) {
+            const car = cars.find(c => c.numberCar === numberCar);
+            if (!car) return;
+            document.getElementById('TypeCar').value       = car.typeCar;
+            document.getElementById('ColorCar').value      = car.colorCar;
+            document.getElementById('DriverFullName').value = car.driverFullName;
+            document.getElementById('DarkWindow').checked  = car.darkWindow;
+        }
+
+        // Admin/Secretary: trigger on NumberCar input change
+        document.getElementById('NumberCar')?.addEventListener('change', function () {
+            fillCarFields(this.value);
+        });
+
+        // Regular user: trigger on dropdown change, also set hidden input
+        document.getElementById('CarSelect')?.addEventListener('change', function () {
+            document.getElementById('NumberCar').value = this.value;
+            fillCarFields(this.value);
+        });
+    </script>
+}
