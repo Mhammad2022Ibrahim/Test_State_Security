@@ -1,5 +1,5 @@
 @model StateSecurityProjects.Models.RegisterViewModel
-@{ ViewData["Title"] = "Register"; }
+@{ ViewData["Title"] = "Create Account"; }
 
 <div class="d-flex flex-column align-items-center justify-content-center" style="min-height:100vh">
     <div style="width:360px">
@@ -12,7 +12,11 @@
         </div>
         <div class="card shadow-sm">
             <div class="card-body">
-                <h4 class="card-title text-center mb-4">Register</h4>
+                <h4 class="card-title text-center mb-4">Create Account</h4>
+                @if (TempData["RegistrationSuccess"] is string registrationSuccess)
+                {
+                    <div class="alert alert-success" role="status">@registrationSuccess</div>
+                }
                 <form asp-action="Register" method="post">
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
                     <div class="mb-3">
@@ -30,7 +34,7 @@
                         <input asp-for="ConfirmPassword" class="form-control" />
                         <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
                     </div>
-                    <button type="submit" class="btn btn-success w-100">Register</button>
+                    <button type="submit" class="btn btn-success w-100">Create Account</button>
                 </form>
                 <hr />
                 <p class="text-center mb-0">

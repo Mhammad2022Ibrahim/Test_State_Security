@@ -11,11 +11,17 @@ public class AccountController : Controller
 
     public AccountController(DawemContext context) => _context = context;
 
-    public IActionResult Register() => View();
+    public IActionResult Register()
+    {
+        var authorizationResult = RequireAdminForRegistration();
+        return authorizationResult ?? View();
+    }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
+        var authorizationResult = RequireAdminForRegistration();
+        if (authorizationResult != null) return authorizationResult;
         if (!ModelState.IsValid) return View(model);
 
         if (await _context.Users.AnyAsync(u => u.Username == model.Username))
@@ -27,15 +33,15 @@ public class AccountController : Controller
         var user = new User
         {
             Username = model.Username,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password)
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
+            Role = "user"
         };
 
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
 
-        HttpContext.Session.SetString("Username", user.Username);
-        HttpContext.Session.SetString("Role", "user");
-        return RedirectToAction("Index", "Home");
+        TempData["RegistrationSuccess"] = $"Account for {user.Username} created.";
+        return RedirectToAction(nameof(Register));
     }
 
     public IActionResult Login() => View();
@@ -56,6 +62,14 @@ public class AccountController : Controller
         HttpContext.Session.SetString("Username", user.Username);
         HttpContext.Session.SetString("Role", user.Role);
         return RedirectToAction("Index", "Home");
+    }
+
+    private IActionResult? RequireAdminForRegistration()
+    {
+        if (HttpContext.Session.GetString("Role") == "admin") return null;
+        if (string.IsNullOrEmpty(HttpContext.Session.GetString("Username")))
+            return RedirectToAction(nameof(Login));
+        return Forbid();
     }
 
     public IActionResult Logout()

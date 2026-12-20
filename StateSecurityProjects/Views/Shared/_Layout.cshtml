@@ -31,6 +31,12 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Dawem" asp-action="Index">Dawem</a>
                             </li>
+                            @if (Context.Session.GetString("Role") == "admin")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Create Account</a>
+                                </li>
+                            }
                         }
                     </ul>
                     <ul class="navbar-nav">
