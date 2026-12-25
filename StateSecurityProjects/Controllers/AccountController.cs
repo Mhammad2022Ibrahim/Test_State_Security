@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.RateLimiting;
 using StateSecurityProjects.Data;
 using StateSecurityProjects.Models;
 
@@ -22,6 +23,7 @@ public class AccountController : Controller
     {
         var authorizationResult = RequireAdminForRegistration();
         if (authorizationResult != null) return authorizationResult;
+        model.Username = model.Username.Trim();
         if (!ModelState.IsValid) return View(model);
 
         if (await _context.Users.AnyAsync(u => u.Username == model.Username))
@@ -47,8 +49,10 @@ public class AccountController : Controller
     public IActionResult Login() => View();
 
     [HttpPost, ValidateAntiForgeryToken]
+    [EnableRateLimiting("login")]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
+        model.Username = model.Username.Trim();
         if (!ModelState.IsValid) return View(model);
 
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == model.Username);
@@ -59,6 +63,7 @@ public class AccountController : Controller
             return View(model);
         }
 
+        HttpContext.Session.Clear();
         HttpContext.Session.SetString("Username", user.Username);
         HttpContext.Session.SetString("Role", user.Role);
         return RedirectToAction("Index", "Home");
@@ -72,6 +77,7 @@ public class AccountController : Controller
         return Forbid();
     }
 
+    [HttpPost, ValidateAntiForgeryToken]
     public IActionResult Logout()
     {
         HttpContext.Session.Clear();

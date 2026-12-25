@@ -4,7 +4,7 @@ namespace StateSecurityProjects.Models;
 
 public class RegisterViewModel
 {
-    [Required, StringLength(50), Display(Name = "Username")]
+    [Required, StringLength(10, MinimumLength = 3), RegularExpression(@"^[A-Za-z0-9._-]+$"), Display(Name = "Username")]
     public string Username { get; set; } = string.Empty;
 
     [Required, StringLength(100, MinimumLength = 6), DataType(DataType.Password), Display(Name = "Password")]
@@ -16,7 +16,7 @@ public class RegisterViewModel
 
 public class LoginViewModel
 {
-    [Required, Display(Name = "Username")]
+    [Required, StringLength(50), Display(Name = "Username")]
     public string Username { get; set; } = string.Empty;
 
     [Required, DataType(DataType.Password), Display(Name = "Password")]

@@ -71,6 +71,10 @@ public class CarMovementController : Controller
             ViewBag.Drivers   = _context.CarMovements.Where(c => c.DriverFullName != null).Select(c => c.DriverFullName).Distinct().OrderBy(x => x).ToList();
             return View(car);
         }
+        car.NumberCar = car.NumberCar.Trim().ToUpperInvariant();
+        car.TypeCar = car.TypeCar?.Trim();
+        car.ColorCar = car.ColorCar?.Trim();
+        car.DriverFullName = car.DriverFullName?.Trim();
         car.UUser = HttpContext.Session.GetString("Username") ?? "system";
         car.UDate = DateOnly.FromDateTime(DateTime.Now);
         _context.CarMovements.Add(car);
@@ -94,9 +98,19 @@ public class CarMovementController : Controller
         if (role != "admin" && role != "secretary") return Forbid();
         if (id != car.Serial) return NotFound();
         if (!ModelState.IsValid) return View(car);
-        car.MUser = HttpContext.Session.GetString("Username") ?? "system";
-        car.MDate = DateOnly.FromDateTime(DateTime.Now);
-        _context.CarMovements.Update(car);
+        var existing = await _context.CarMovements.FindAsync(id);
+        if (existing == null) return NotFound();
+        existing.EntranceDate = car.EntranceDate;
+        existing.EntranceTime = car.EntranceTime;
+        existing.NumberCar = car.NumberCar.Trim().ToUpperInvariant();
+        existing.TypeCar = car.TypeCar?.Trim();
+        existing.ColorCar = car.ColorCar?.Trim();
+        existing.DarkWindow = car.DarkWindow;
+        existing.DriverFullName = car.DriverFullName?.Trim();
+        existing.ExitDate = car.ExitDate;
+        existing.ExitTime = car.ExitTime;
+        existing.MUser = HttpContext.Session.GetString("Username");
+        existing.MDate = DateOnly.FromDateTime(DateTime.Now);
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }

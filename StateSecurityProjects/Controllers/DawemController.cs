@@ -71,6 +71,9 @@ public class DawemController : Controller
             ViewBag.Departments = await _context.Dawems.Select(d => d.Department).Distinct().OrderBy(x => x).ToListAsync();
             return View(dawem);
         }
+        dawem.Department = dawem.Department.Trim();
+        dawem.FirstName = dawem.FirstName.Trim();
+        dawem.LastName = dawem.LastName.Trim();
         dawem.UUser = HttpContext.Session.GetString("Username") ?? "system";
         dawem.UDate = DateOnly.FromDateTime(DateTime.Now);
         _context.Dawems.Add(dawem);
@@ -89,7 +92,7 @@ public class DawemController : Controller
     {
         var role = HttpContext.Session.GetString("Role");
         if (role != "admin" && role != "secretary") return Forbid();
-        var dawem = await _context.Dawems.FindAsync(id);
+        var dawem = await _context.Dawems.FirstOrDefaultAsync(d => d.Serial == id);
         if (dawem == null) return NotFound();
         ViewBag.Ranks = new SelectList(await _context.DawemRanks.OrderBy(r => r.RankId).ToListAsync(), "RankId", "RankName", dawem.Retba);
         ViewBag.Departments = await _context.Dawems.Select(d => d.Department).Distinct().OrderBy(x => x).ToListAsync();
@@ -108,9 +111,17 @@ public class DawemController : Controller
             ViewBag.Departments = await _context.Dawems.Select(d => d.Department).Distinct().OrderBy(x => x).ToListAsync();
             return View(dawem);
         }
-        dawem.MUser = HttpContext.Session.GetString("Username") ?? "system";
-        dawem.MDate = DateOnly.FromDateTime(DateTime.Now);
-        _context.Dawems.Update(dawem);
+        var existing = await _context.Dawems.FindAsync(id);
+        if (existing == null) return NotFound();
+        existing.DayDate = dawem.DayDate;
+        existing.Department = dawem.Department.Trim();
+        existing.FirstName = dawem.FirstName.Trim();
+        existing.LastName = dawem.LastName.Trim();
+        existing.Code = dawem.Code;
+        existing.Retba = dawem.Retba;
+        existing.Status = dawem.Status;
+        existing.MUser = HttpContext.Session.GetString("Username");
+        existing.MDate = DateOnly.FromDateTime(DateTime.Now);
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }

@@ -123,12 +123,7 @@
 
 @section Scripts {
     @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
-    <script>
-        // Auto-fill today's date
-        document.getElementById('DayDate').value = new Date().toISOString().split('T')[0];
-
-        // Build employee lookup map from employees data
-        const employees = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+    <script id="employee-data" type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(
             ((IEnumerable<dynamic>)ViewBag.Employees).Select(e => new {
                 code       = (int)e.Code,
                 firstName  = (string)e.FirstName,
@@ -136,27 +131,6 @@
                 retba      = (byte)e.Retba,
                 department = (string)e.Department
             })
-        ));
-
-        function fillFields(code) {
-            const emp = employees.find(e => e.code == code);
-            if (!emp) return;
-            document.getElementById('FirstName').value  = emp.firstName;
-            document.getElementById('LastName').value   = emp.lastName;
-            document.getElementById('Department').value = emp.department;
-            const retbaEl = document.getElementById('Retba');
-            if (retbaEl) retbaEl.value = emp.retba;
-        }
-
-        // Admin/Secretary: trigger on Code input change
-        document.getElementById('Code')?.addEventListener('change', function () {
-            fillFields(this.value);
-        });
-
-        // Regular user: trigger on dropdown change, also set hidden Code input
-        document.getElementById('CodeSelect')?.addEventListener('change', function () {
-            document.getElementById('Code').value = this.value;
-            fillFields(this.value);
-        });
-    </script>
+        ))</script>
+    <script src="~/js/dawem-create.js" asp-append-version="true"></script>
 }

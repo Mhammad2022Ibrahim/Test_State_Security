@@ -20,13 +20,13 @@ public class Dawem
     [Required, Column("LastName"), StringLength(40), Display(Name = "Last Name")]
     public string LastName { get; set; } = string.Empty;
 
-    [Required, Column("Code"), Display(Name = "Code")]
+    [Required, Range(1, int.MaxValue), Column("Code"), Display(Name = "Code")]
     public int Code { get; set; }
 
     [Required, Column("Retba"), Display(Name = "Retba")]
     public byte Retba { get; set; }
 
-    [Required, Column("status"), Display(Name = "Status")]
+    [Required, Range(0, 1), Column("status"), Display(Name = "Status")]
     public sbyte Status { get; set; } = 0;
 
     [Column("uuser"), StringLength(50)]

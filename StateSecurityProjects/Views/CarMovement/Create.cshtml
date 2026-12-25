@@ -118,14 +118,7 @@
 
 @section Scripts {
     @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
-    <script>
-        // Auto-fill entrance date and time
-        const now = new Date();
-        document.getElementById('EntranceDate').value = now.toISOString().split('T')[0];
-        document.getElementById('EntranceTime').value = now.toTimeString().slice(0, 5);
-
-        // Build car lookup map
-        const cars = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+    <script id="car-data" type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(
             ((IEnumerable<dynamic>)ViewBag.Cars).Select(c => new {
                 numberCar    = (string)c.NumberCar,
                 typeCar      = (string)(c.TypeCar ?? ""),
@@ -133,26 +126,6 @@
                 darkWindow   = (bool)c.DarkWindow,
                 driverFullName = (string)(c.DriverFullName ?? "")
             })
-        ));
-
-        function fillCarFields(numberCar) {
-            const car = cars.find(c => c.numberCar === numberCar);
-            if (!car) return;
-            document.getElementById('TypeCar').value       = car.typeCar;
-            document.getElementById('ColorCar').value      = car.colorCar;
-            document.getElementById('DriverFullName').value = car.driverFullName;
-            document.getElementById('DarkWindow').checked  = car.darkWindow;
-        }
-
-        // Admin/Secretary: trigger on NumberCar input change
-        document.getElementById('NumberCar')?.addEventListener('change', function () {
-            fillCarFields(this.value);
-        });
-
-        // Regular user: trigger on dropdown change, also set hidden input
-        document.getElementById('CarSelect')?.addEventListener('change', function () {
-            document.getElementById('NumberCar').value = this.value;
-            fillCarFields(this.value);
-        });
-    </script>
+        ))</script>
+    <script src="~/js/car-movement-create.js" asp-append-version="true"></script>
 }
