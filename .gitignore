@@ -9,6 +9,9 @@ obj/
 *.swp
 
 ## Sensitive config files (contain credentials)
+.env
+.env.*
+!.env.example
 appsettings.Development.json
 appsettings.*.json
 !appsettings.json
@@ -39,4 +42,7 @@ note.txt
 *.log
 logs/
 
+project.md
+
 test.sql
+
